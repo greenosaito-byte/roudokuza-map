@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script><head>
+<meta charset="UTF-8">
+<title>朗読座 全国活動マップ</title>
+
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet/dist/leaflet.css">
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<style>
+
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>朗読座 全国活動マップ</h1>
+<p id="cityCount">公演市区町村数：0</p>
+<p id="performanceCount">公演件数：0件</p>
+<p id="lastUpdate">最終更新：-</p>
+<input type="file" id="excelFile" accept=".xlsx">
+
+<p id="status">
+Excelファイルを選択してください
+</p>
+
+<div class="legend">
+
+🟦 朗読座公演　
+
+⚪ 未訪問
+
+</div>
+
+<div id="map" class="map"></div>
+
+<div class="info">
+
+
+
+</div>
+
+</div>
+<script src="script.js"></script>
+</body>
+</html>
