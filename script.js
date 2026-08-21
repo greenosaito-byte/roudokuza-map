@@ -58,6 +58,50 @@ fetch("performances.json")
 
         document.getElementById("status").innerHTML =
             "読み込み完了　" + rows.length + "件";
+            // 公演一覧を新しい日付順で表示
+const sortedRows = [...performanceData].sort(function(a, b) {
+
+    const partsA = String(a.date).split("/");
+    const partsB = String(b.date).split("/");
+
+    const yearA = Number(partsA[0]);
+    const monthA = Number(partsA[1]);
+    const dayA = Number(partsA[2]);
+
+    const yearB = Number(partsB[0]);
+    const monthB = Number(partsB[1]);
+    const dayB = Number(partsB[2]);
+
+    if (yearA !== yearB) {
+        return yearB - yearA;
+    }
+
+    if (monthA !== monthB) {
+        return monthB - monthA;
+    }
+
+    return dayB - dayA;
+
+});
+
+const tableBody =
+    document.getElementById("performanceTableBody");
+
+sortedRows.forEach(function(row) {
+
+    const tr = document.createElement("tr");
+
+    tr.innerHTML =
+        "<td>" + (row.date ?? "") + "</td>" +
+        "<td>" + (row.prefecture ?? "") + "</td>" +
+        "<td>" + (row.city ?? "") + "</td>" +
+        "<td>" + (row.venue ?? "") + "</td>" +
+        "<td>" + (row.title ?? "") + "</td>" +
+        "<td>" + (row.cast ?? "") + "</td>";
+
+    tableBody.appendChild(tr);
+
+});
     })
     .catch(error => {
         console.error("performances.json の読み込みに失敗しました:", error);

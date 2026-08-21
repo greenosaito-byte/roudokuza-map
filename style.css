@@ -60,3 +60,29 @@ h1{
     padding: 15px;
     min-height: 120px;
 }
+/* 公演一覧 */
+.performance-list {
+    overflow-x: auto;
+    margin-top: 20px;
+}
+
+#performanceTable {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#performanceTable th,
+#performanceTable td {
+    border: 1px solid #999;
+    padding: 8px;
+    text-align: left;
+}
+
+#performanceTable th {
+    background-color: #eeeeee;
+    white-space: nowrap;
+}
+
+#performanceTable td {
+    vertical-align: top;
+}
