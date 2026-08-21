@@ -13,92 +13,57 @@ let visitedCities = new Set();
 let performanceMap = new Map();
 let propertyCheckDone = false;
    // Excelファイル選択
-const fileInput = document.getElementById("excelFile");
+// performances.json を自動読み込み
+fetch("performances.json")
+    .then(response => response.json())
+    .then(rows => {
 
-  // Excel読込処理
-fileInput.addEventListener("change", function (e) {
+        performanceData = rows;
 
-        const file = e.target.files[0];
+        performanceData.forEach(function(row) {
 
-        if (!file) return;
+            const prefecture = (row.prefecture ?? "").trim();
+            const city = (row.city ?? "").trim();
 
-        const reader = new FileReader();
+            if (prefecture && city) {
 
-reader.onload = function(e) {
-            const data = new Uint8Array(e.target.result);
+                visitedCities.add(prefecture + city);
 
-            const workbook = XLSX.read(data, { type: "array" });
+                const key = prefecture + city;
 
-            const sheet = workbook.Sheets[workbook.SheetNames[0]];
+                if (!performanceMap.has(key)) {
+                    performanceMap.set(key, []);
+                }
 
-            const rows = XLSX.utils.sheet_to_json(sheet);
-            performanceData = rows;
-            
+                performanceMap.get(key).push({
+                    date: row.date ?? "",
+                    venue: row.venue ?? "",
+                    title: row.title ?? "",
+                    cast: row.cast ?? ""
+                });
+            }
+        });
 
-performanceData.forEach(function(row) {
-    const prefecture = (row[PREF_COLUMN] ?? "").trim();
-    const city = (row[CITY_COLUMN] ?? "").trim();
+        const cityCount = document.getElementById("cityCount");
+        cityCount.textContent =
+            `公演市区町村数：${visitedCities.size}`;
 
-    if (prefecture && city) {
-        visitedCities.add(prefecture + city);
-        const key = prefecture + city;
+        const performanceCount =
+            document.getElementById("performanceCount");
 
-if (!performanceMap.has(key)) {
-    performanceMap.set(key, []);
-}
+        performanceCount.textContent =
+            `公演件数：${performanceData.length}件`;
 
-performanceMap.get(key).push({
-    date: row["日付"] ?? "",
-    venue: row["会場"] ?? "",
-    title: row["演目"] ?? "",
-    cast: row["共演"] ?? ""
-});
-    }
-});
+        drawMap();
 
-// console.log("公演した市区町村数:", visitedCities.size);
+        document.getElementById("status").innerHTML =
+            "読み込み完了　" + rows.length + "件";
+    })
+    .catch(error => {
+        console.error("performances.json の読み込みに失敗しました:", error);
 
-const cityCount = document.getElementById("cityCount");
-cityCount.textContent = `公演市区町村数：${visitedCities.size}`;
-const performanceCount = document.getElementById("performanceCount");
-performanceCount.textContent = `公演件数：${performanceData.length}件`;
-drawMap();
-            document.getElementById("status").innerHTML =
-                "読み込み完了　" + rows.length + "件";
-                let html = "<h3>読み込んだデータ</h3>";
-
-html += "<table border='1' cellspacing='0' cellpadding='5'>";
-
-html += "<tr><th>日付</th><th>都道府県</th><th>市区町村</th><th>会場</th><th>演目</th><th>共演</th></tr>";
-
-rows.forEach(function(row){
-
-    html += "<tr>";
-
-    html += "<td>" + (row["日付"] ?? "") + "</td>";
-
-    html += "<td>" + (row["県"] ?? "") + "</td>";
-
-    html += "<td>" + (row["市"] ?? "") + "</td>";
-
-    html += "<td>" + (row["会場"] ?? "") + "</td>";
-
-    html += "<td>" + (row["演目"] ?? "") + "</td>";
-
-    html += "<td>" + (row["共演"] ?? "") + "</td>";
-
-    html += "</tr>";
-
-});
-console.log("公演した市区町村数:", visitedCities.size);
-
-html += "</table>";
-
-// document.getElementById("result").innerHTML = html;
-        };
-
-        reader.readAsArrayBuffer(file);
-
+        document.getElementById("status").innerHTML =
+            "データの読み込みに失敗しました。";
     });
 const map = L.map('map').setView([36.2, 138.2], 5);
 
@@ -113,7 +78,7 @@ L.tileLayer(
     }
 ).addTo(map);
 function drawMap() {
-    fetch("data/japan.geojson")
+fetch("japan.geojson")
     .then(response => response.json())
     .then(data => {
 
